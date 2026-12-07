@@ -19,7 +19,8 @@ public sealed class GraphCanvas : Control
     public const double WorldWidth = 1000;
     public const double WorldHeight = 620;
     private const double MinScreenNodeRadius = 9.5;
-    private const double AddEdgeOffset = 9;
+    private const double AddEdgeOffset = 11;
+    private const double EdgeLabelOffset = 15;
 
     private double _scale = 1;
     private Vector _offset;
@@ -44,8 +45,8 @@ public sealed class GraphCanvas : Control
     private static readonly IBrush ErrorFillBrush = new SolidColorBrush(Color.Parse("#3A1D22"));
     private static readonly IBrush EdgeBrush = new SolidColorBrush(Color.Parse("#5B6B84"));
     private static readonly IBrush EdgeDimBrush = new SolidColorBrush(Color.Parse("#2A3444"));
-    private static readonly IBrush PillBrush = new SolidColorBrush(Color.Parse("#F0141A23"));
-    private static readonly IBrush PillBorderBrush = new SolidColorBrush(Color.Parse("#3B4A63"));
+    private static readonly IBrush PillBrush = new SolidColorBrush(Color.Parse("#F21A2331"));
+    private static readonly IBrush PillBorderBrush = new SolidColorBrush(Color.Parse("#6B7C99"));
     private static readonly IBrush SelectedRingBrush = new SolidColorBrush(Color.Parse("#9DC7FF"));
 
     private GraphDocument? _attachedDocument;
@@ -53,6 +54,8 @@ public sealed class GraphCanvas : Control
     private Vector _dragOffset;
     private Guid? _pendingEdgeSourceId;
     private Point _pointerPosition;
+    private Rect _contentBounds = new(0, 0, WorldWidth, WorldHeight);
+    private bool _contentBoundsValid;
 
     static GraphCanvas()
     {
@@ -178,7 +181,7 @@ public sealed class GraphCanvas : Control
             Matrix.CreateTranslation(_offset.X, _offset.Y));
 
         context.FillRectangle(CanvasBrush, new Rect(0, 0, WorldWidth, WorldHeight));
-        DrawGrid(context, new Rect(0, 0, WorldWidth, WorldHeight));
+        DrawGrid(context, VisibleWorldRect());
 
         var step = Step;
         var nodeMap = document.Nodes.ToDictionary(node => node.Id);
@@ -227,11 +230,52 @@ public sealed class GraphCanvas : Control
             return;
         }
 
-        _scale = Math.Min(Bounds.Width / WorldWidth, Bounds.Height / WorldHeight);
-        _scale = Math.Max(0.05, _scale);
+        if (!_contentBoundsValid)
+        {
+            _contentBounds = ComputeContentBounds();
+            _contentBoundsValid = true;
+        }
+
+        var content = _contentBounds;
+        _scale = Math.Min(Bounds.Width / content.Width, Bounds.Height / content.Height);
+        _scale = Math.Clamp(_scale, 0.05, 1.25);
         _offset = new Vector(
-            (Bounds.Width - (WorldWidth * _scale)) / 2,
-            (Bounds.Height - (WorldHeight * _scale)) / 2);
+            ((Bounds.Width - (content.Width * _scale)) / 2) - (content.X * _scale),
+            ((Bounds.Height - (content.Height * _scale)) / 2) - (content.Y * _scale));
+    }
+
+    /// <summary>
+    /// Границы изображения подгоняются под вершины, чтобы граф занимал
+    /// максимум площади холста, а не фиксированные 1000×620.
+    /// </summary>
+    private Rect ComputeContentBounds()
+    {
+        var document = Document;
+        if (document is null || document.Nodes.Count == 0)
+        {
+            return new Rect(0, 0, WorldWidth, WorldHeight);
+        }
+
+        var minX = double.MaxValue;
+        var minY = double.MaxValue;
+        var maxX = double.MinValue;
+        var maxY = double.MinValue;
+
+        foreach (var node in document.Nodes)
+        {
+            minX = Math.Min(minX, node.X);
+            minY = Math.Min(minY, node.Y);
+            maxX = Math.Max(maxX, node.X);
+            maxY = Math.Max(maxY, node.Y);
+        }
+
+        const double pad = 56;
+        var width = Math.Max(maxX - minX, 240) + (pad * 2);
+        var height = Math.Max(maxY - minY, 180) + (pad * 2);
+        var centerX = (minX + maxX) / 2;
+        var centerY = (minY + maxY) / 2;
+
+        return new Rect(centerX - (width / 2), centerY - (height / 2), width, height);
     }
 
     private Point ToWorld(Point position) =>
@@ -255,17 +299,25 @@ public sealed class GraphCanvas : Control
     {
         const double step = 28;
         var pen = new Pen(GridBrush, 0.9 * VisualScale);
+        var startX = Math.Floor(bounds.X / step) * step;
+        var startY = Math.Floor(bounds.Y / step) * step;
 
-        for (var x = step; x < bounds.Width; x += step)
+        for (var x = startX; x <= bounds.Right; x += step)
         {
-            context.DrawLine(pen, new Point(x, 0), new Point(x, bounds.Height));
+            context.DrawLine(pen, new Point(x, bounds.Y), new Point(x, bounds.Bottom));
         }
 
-        for (var y = step; y < bounds.Height; y += step)
+        for (var y = startY; y <= bounds.Bottom; y += step)
         {
-            context.DrawLine(pen, new Point(0, y), new Point(bounds.Width, y));
+            context.DrawLine(pen, new Point(bounds.X, y), new Point(bounds.Right, y));
         }
     }
+
+    /// <summary>Видимая часть мировых координат с учётом текущего масштаба.</summary>
+    private Rect VisibleWorldRect() =>
+        new(
+            ToWorld(new Point(0, 0)),
+            ToWorld(new Point(Bounds.Width, Bounds.Height)));
 
     private void DrawEdge(
         DrawingContext context,
@@ -320,13 +372,15 @@ public sealed class GraphCanvas : Control
 
         if (!string.IsNullOrEmpty(label))
         {
+            var isStepLabel = step?.EdgeLabels.ContainsKey(edge.Id) == true;
             DrawPill(
                 context,
                 label,
                 labelCenter,
-                selected ? AccentBrush : dimmed ? EdgeDimBrush : MutedBrush,
-                dimmed ? EdgeDimBrush : PillBorderBrush,
-                edge.Weight > 0 ? (step?.EdgeLabels.ContainsKey(edge.Id) == true ? MonoTypeface : TextTypeface) : TextTypeface);
+                selected ? AccentBrush : dimmed ? MutedBrush : NodeTextBrush,
+                selected ? AccentBrush : dimmed ? EdgeBrush : PillBorderBrush,
+                isStepLabel ? MonoTypeface : BoldTypeface,
+                fontSize: 12);
         }
     }
 
@@ -426,7 +480,7 @@ public sealed class GraphCanvas : Control
         double fontSize = 11)
     {
         var scale = VisualScale;
-        var fontScale = Math.Min(scale, 0.9);
+        var fontScale = scale;
         var formatted = new FormattedText(
             text,
             CultureInfo.CurrentCulture,
@@ -443,7 +497,7 @@ public sealed class GraphCanvas : Control
             formatted.Width + (paddingX * 2),
             formatted.Height + (paddingY * 2));
 
-        context.DrawRectangle(PillBrush, new Pen(borderBrush, Math.Min(scale, 1.2)), rect, 4 * scale, 4 * scale);
+        context.DrawRectangle(PillBrush, new Pen(borderBrush, 1.2 * scale), rect, 4 * scale, 4 * scale);
         context.DrawText(
             formatted,
             new Point(center.X - (formatted.Width / 2), center.Y - (formatted.Height / 2)));
@@ -507,8 +561,8 @@ public sealed class GraphCanvas : Control
         arrowTip = toCenter - direction * (radius + (2 * scale)) + shift;
         end = arrowTip - direction * (9 * scale);
         labelCenter = new Point(
-            ((fromCenter.X + toCenter.X) / 2) + shift.X,
-            ((fromCenter.Y + toCenter.Y) / 2) + shift.Y);
+            Math.Clamp(((fromCenter.X + toCenter.X) / 2) + shift.X + (perpendicular.X * EdgeLabelOffset * scale), 12, WorldWidth - 12),
+            Math.Clamp(((fromCenter.Y + toCenter.Y) / 2) + shift.Y + (perpendicular.Y * EdgeLabelOffset * scale), 12, WorldHeight - 12));
 
         return true;
     }
@@ -633,6 +687,7 @@ public sealed class GraphCanvas : Control
         {
             _dragNode = null;
             e.Pointer.Capture(null);
+            _contentBoundsValid = false;
             InvalidateVisual();
         }
     }
@@ -744,6 +799,7 @@ public sealed class GraphCanvas : Control
         }
 
         _attachedDocument = document;
+        _contentBoundsValid = false;
 
         if (_attachedDocument is not null)
         {
@@ -770,6 +826,11 @@ public sealed class GraphCanvas : Control
 
     private void OnDocumentChanged(object? sender, GraphChangedEventArgs e)
     {
+        if (e.Kind == GraphChangeKind.Structure)
+        {
+            _contentBoundsValid = false;
+        }
+
         var document = Document;
         if (SelectedNodeId is Guid nodeId && document?.FindNode(nodeId) is null)
         {

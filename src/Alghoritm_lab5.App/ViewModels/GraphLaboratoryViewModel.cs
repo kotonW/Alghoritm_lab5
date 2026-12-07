@@ -313,6 +313,9 @@ public sealed partial class GraphLaboratoryViewModel : ObservableObject
     private bool _isPlaying;
 
     [ObservableProperty]
+    private bool _isStepsExpanded = true;
+
+    [ObservableProperty]
     private double _playbackInterval = 800;
 
     partial void OnSelectedNodeIdChanged(Guid? value)
@@ -368,6 +371,10 @@ public sealed partial class GraphLaboratoryViewModel : ObservableObject
 
     partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(PlayButtonText));
 
+    partial void OnIsStepsExpandedChanged(bool value) => OnPropertyChanged(nameof(StepsToggleText));
+
+    public string StepsToggleText => IsStepsExpanded ? "Свернуть шаги" : "Развернуть шаги";
+
     partial void OnPlaybackIntervalChanged(double value) =>
         _timer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(value, 150, 3000));
 
@@ -400,6 +407,9 @@ public sealed partial class GraphLaboratoryViewModel : ObservableObject
         StatusMessage = "Загружен демонстрационный граф.";
         StatusIsError = false;
     }
+
+    [RelayCommand]
+    private void ToggleSteps() => IsStepsExpanded = !IsStepsExpanded;
 
     [RelayCommand]
     private void DeleteSelected()

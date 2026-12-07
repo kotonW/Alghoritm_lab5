@@ -13,59 +13,59 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-    <Border Grid.Row="0" Classes="panel" Padding="12,8">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="app-title" FontSize="17" Text="{Binding Title}" />
-          <TextBlock Classes="muted" FontSize="11" Text="{Binding Description}" MaxWidth="860" />
-        </StackPanel>
-        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-          <TextBlock Classes="value" Text="{Binding GraphInfo}" HorizontalAlignment="Right" />
-          <TextBlock Classes="muted" FontSize="11" Text="JSON · матрица CSV · протокол шагов TXT" HorizontalAlignment="Right" />
-        </StackPanel>
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+    <Border Grid.Row="0" Classes="panel" Padding="10,6">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="3">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <WrapPanel VerticalAlignment="Center">
+            <Button Classes="ghost small" Command="{Binding NewGraphCommand}" Content="Новый" Margin="0,0,6,0" />
+            <Button Classes="ghost small" Command="{Binding LoadSampleCommand}" Content="Пример" Margin="0,0,6,0" />
+            <Button Classes="ghost small" Command="{Binding LoadGraphCommand}" Content="Открыть" Margin="0,0,6,0" />
+            <Button Classes="ghost small" Command="{Binding SaveGraphCommand}" Content="Сохранить" Margin="0,0,10,0" />
+
+            <Border Width="1" Height="22" Background="{DynamicResource AppBorderBrush}" Margin="0,0,10,0" />
+
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Выбор"
+                         IsChecked="{Binding IsSelectMode, Mode=TwoWay}" Margin="0,0,10,0" />
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Вершина"
+                         IsChecked="{Binding IsAddNodeMode, Mode=TwoWay}" Margin="0,0,10,0" />
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Ребро"
+                         IsChecked="{Binding IsAddEdgeMode, Mode=TwoWay}" Margin="0,0,10,0" />
+
+            <Button Classes="danger small" Command="{Binding DeleteSelectedCommand}"
+                    IsEnabled="{Binding HasSelection}" Content="Удалить" />
+          </WrapPanel>
+
+          <TextBlock Grid.Column="1"
+                     Classes="value"
+                     Text="{Binding GraphInfo}"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Center" />
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Classes="muted"
+                   FontSize="11"
+                   Text="{Binding EditorHint}"
+                   Margin="2,0,0,0" />
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,360" ColumnSpacing="8">
-      <Border Grid.Column="0" Classes="panel" Padding="10">
-        <Grid RowDefinitions="Auto,Auto,*">
-          <WrapPanel>
-            <Button Classes="ghost small" Command="{Binding NewGraphCommand}" Content="Новый" Margin="0,0,6,4" />
-            <Button Classes="ghost small" Command="{Binding LoadSampleCommand}" Content="Пример" Margin="0,0,6,4" />
-            <Button Classes="ghost small" Command="{Binding LoadGraphCommand}" Content="Открыть" Margin="0,0,6,4" />
-            <Button Classes="ghost small" Command="{Binding SaveGraphCommand}" Content="Сохранить" Margin="0,0,10,4" />
-
-            <Border Width="1" Height="24" Background="{DynamicResource AppBorderBrush}" Margin="0,0,10,4" />
-
-            <RadioButton Classes="mode" GroupName="EditorMode" Content="Выбор"
-                         IsChecked="{Binding IsSelectMode, Mode=TwoWay}" Margin="0,0,10,4" />
-            <RadioButton Classes="mode" GroupName="EditorMode" Content="Вершина"
-                         IsChecked="{Binding IsAddNodeMode, Mode=TwoWay}" Margin="0,0,10,4" />
-            <RadioButton Classes="mode" GroupName="EditorMode" Content="Ребро"
-                         IsChecked="{Binding IsAddEdgeMode, Mode=TwoWay}" Margin="0,0,10,4" />
-
-            <Button Classes="danger small" Command="{Binding DeleteSelectedCommand}"
-                    IsEnabled="{Binding HasSelection}" Content="Удалить" Margin="0,0,6,4" />
-          </WrapPanel>
-
-          <TextBlock Grid.Row="1" Classes="muted" Text="{Binding EditorHint}" Margin="2,4,2,2" />
-
-          <Border Grid.Row="2" Classes="canvas" Margin="0,6,0,0" ClipToBounds="True">
-            <controls:GraphCanvas MinHeight="140"
-                                  HorizontalAlignment="Stretch"
-                                  VerticalAlignment="Stretch"
-                                  Document="{Binding Document}"
-                                  Step="{Binding CurrentStep}"
-                                  Mode="{Binding Mode, Mode=TwoWay}"
-                                  SelectedNodeId="{Binding SelectedNodeId, Mode=TwoWay}"
-                                  SelectedEdgeId="{Binding SelectedEdgeId, Mode=TwoWay}" />
-          </Border>
-        </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,330" ColumnSpacing="8">
+      <Border Grid.Column="0" Classes="panel" Padding="8">
+        <Border Classes="canvas" ClipToBounds="True">
+          <controls:GraphCanvas HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Document="{Binding Document}"
+                                Step="{Binding CurrentStep}"
+                                Mode="{Binding Mode, Mode=TwoWay}"
+                                SelectedNodeId="{Binding SelectedNodeId, Mode=TwoWay}"
+                                SelectedEdgeId="{Binding SelectedEdgeId, Mode=TwoWay}" />
+        </Border>
       </Border>
 
-      <ScrollViewer Grid.Column="1">
-        <StackPanel Spacing="10">
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Visible">
+        <StackPanel Spacing="8">
 
           <Border Classes="card">
             <StackPanel Spacing="8">
@@ -159,7 +159,7 @@
                        IsReadOnly="True"
                        AcceptsReturn="True"
                        TextWrapping="NoWrap"
-                       Height="150"
+                       Height="132"
                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
                        ScrollViewer.VerticalScrollBarVisibility="Auto" />
 
@@ -180,63 +180,79 @@
       </ScrollViewer>
     </Grid>
 
-    <Border Grid.Row="2" Classes="panel" Padding="10" Height="176">
-      <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="10">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="section" Text="ПОШАГОВАЯ ДЕМОНСТРАЦИЯ" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding StepPositionText}" VerticalAlignment="Center" />
-          </Grid>
-
-          <ListBox x:Name="StepsList"
-                   Grid.Row="1"
-                   Classes="steps"
-                   ItemsSource="{Binding Steps}"
-                   SelectedIndex="{Binding CurrentStepIndex, Mode=TwoWay}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="algorithms:AlgorithmStep">
-                <StackPanel Spacing="1">
-                  <TextBlock Classes="value" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted"
-                             Text="{Binding Description}"
-                             FontSize="11"
-                             TextWrapping="NoWrap"
-                             TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-
-          <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
-            <Button Classes="ghost small" Command="{Binding PreviousStepCommand}"
-                    IsEnabled="{Binding CanGoPrevious}" Content="◀ Назад" />
-            <Button Grid.Column="1" Classes="ghost small" Command="{Binding NextStepCommand}"
-                    IsEnabled="{Binding CanGoNext}" Content="Далее ▶" />
-            <Button Grid.Column="2" Classes="primary" Command="{Binding PlayPauseCommand}"
-                    Content="{Binding PlayButtonText}" Width="110" />
-
-            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-              <TextBlock Classes="muted" Text="Интервал" VerticalAlignment="Center" />
-              <Slider Width="120" Minimum="150" Maximum="2000"
-                      Value="{Binding PlaybackInterval, Mode=TwoWay}" />
-              <TextBlock Classes="muted" Text="мс" VerticalAlignment="Center" />
-            </StackPanel>
-
-            <Button Grid.Column="4" Classes="ghost small" Command="{Binding ResetAlgorithmCommand}" Content="Сброс" />
-          </Grid>
+    <Border Grid.Row="2" Classes="panel" Padding="10,6">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="section"
+                     Text="ПОШАГОВАЯ ДЕМОНСТРАЦИЯ"
+                     VerticalAlignment="Center"
+                     Margin="0" />
+          <TextBlock Grid.Column="1"
+                     Classes="muted"
+                     Text="{Binding StepPositionText}"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="2"
+                  Classes="ghost small"
+                  Command="{Binding ToggleStepsCommand}"
+                  Content="{Binding StepsToggleText}"
+                  VerticalAlignment="Center" />
         </Grid>
 
-        <Border Grid.Column="1" Classes="card" Padding="12">
-          <Grid RowDefinitions="Auto,*" RowSpacing="6">
-            <TextBlock Text="{Binding CurrentStepTitle}"
-                       FontSize="15"
-                       FontWeight="SemiBold"
-                       TextWrapping="Wrap" />
-            <ScrollViewer Grid.Row="1">
-              <TextBlock Classes="info" Text="{Binding CurrentStepDescription}" />
-            </ScrollViewer>
+        <Grid Grid.Row="1"
+              Height="128"
+              ColumnDefinitions="1.15*,*"
+              ColumnSpacing="10"
+              IsVisible="{Binding IsStepsExpanded}">
+          <Grid RowDefinitions="*,Auto" RowSpacing="6">
+            <ListBox Grid.Row="0"
+                     Classes="steps"
+                     ItemsSource="{Binding Steps}"
+                     SelectedIndex="{Binding CurrentStepIndex, Mode=TwoWay}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="algorithms:AlgorithmStep">
+                  <StackPanel Spacing="1">
+                    <TextBlock Classes="value" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted"
+                               Text="{Binding Description}"
+                               FontSize="11"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+              <Button Classes="ghost small" Command="{Binding PreviousStepCommand}"
+                      IsEnabled="{Binding CanGoPrevious}" Content="◀ Назад" />
+              <Button Grid.Column="1" Classes="ghost small" Command="{Binding NextStepCommand}"
+                      IsEnabled="{Binding CanGoNext}" Content="Далее ▶" />
+              <Button Grid.Column="2" Classes="primary" Command="{Binding PlayPauseCommand}"
+                      Content="{Binding PlayButtonText}" Width="110" />
+
+              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                <TextBlock Classes="muted" Text="Интервал" VerticalAlignment="Center" />
+                <Slider Width="120" Minimum="150" Maximum="2000"
+                        Value="{Binding PlaybackInterval, Mode=TwoWay}" />
+                <TextBlock Classes="muted" Text="мс" VerticalAlignment="Center" />
+              </StackPanel>
+
+              <Button Grid.Column="4" Classes="ghost small" Command="{Binding ResetAlgorithmCommand}" Content="Сброс" />
+            </Grid>
           </Grid>
-        </Border>
+
+          <Border Grid.Column="1" Classes="card" Padding="12">
+            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+              <TextBlock Text="{Binding CurrentStepTitle}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap" />
+              <ScrollViewer Grid.Row="1">
+                <TextBlock Classes="info" Text="{Binding CurrentStepDescription}" />
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
       </Grid>
     </Border>
   </Grid>
