@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace Alghoritm_lab5.App.Controls;
 
@@ -29,25 +30,26 @@ public sealed class GraphCanvas : Control
     private static readonly Typeface BoldTypeface = new("Inter", FontStyle.Normal, FontWeight.SemiBold);
     private static readonly Typeface MonoTypeface = new("Cascadia Mono,Consolas,Menlo,monospace");
 
-    private static readonly IBrush CanvasBrush = new SolidColorBrush(Color.Parse("#0E141D"));
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#1B2534"));
-    private static readonly IBrush NodeFillBrush = new SolidColorBrush(Color.Parse("#182233"));
-    private static readonly IBrush NodeBorderBrush = new SolidColorBrush(Color.Parse("#3B4A63"));
-    private static readonly IBrush NodeTextBrush = new SolidColorBrush(Color.Parse("#E9EEF7"));
-    private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8E9AAF"));
-    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#4F9CF9"));
-    private static readonly IBrush AccentFillBrush = new SolidColorBrush(Color.Parse("#1B2C47"));
-    private static readonly IBrush SuccessBrush = new SolidColorBrush(Color.Parse("#55D187"));
-    private static readonly IBrush SuccessFillBrush = new SolidColorBrush(Color.Parse("#163126"));
-    private static readonly IBrush WarningBrush = new SolidColorBrush(Color.Parse("#F2B84B"));
-    private static readonly IBrush WarningFillBrush = new SolidColorBrush(Color.Parse("#352914"));
-    private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#F06A6A"));
-    private static readonly IBrush ErrorFillBrush = new SolidColorBrush(Color.Parse("#3A1D22"));
-    private static readonly IBrush EdgeBrush = new SolidColorBrush(Color.Parse("#5B6B84"));
-    private static readonly IBrush EdgeDimBrush = new SolidColorBrush(Color.Parse("#2A3444"));
-    private static readonly IBrush PillBrush = new SolidColorBrush(Color.Parse("#F21A2331"));
-    private static readonly IBrush PillBorderBrush = new SolidColorBrush(Color.Parse("#6B7C99"));
-    private static readonly IBrush SelectedRingBrush = new SolidColorBrush(Color.Parse("#9DC7FF"));
+    private IBrush CanvasBrush = new SolidColorBrush(Color.Parse("#0E141D"));
+    private IBrush GridBrush = new SolidColorBrush(Color.Parse("#1B2534"));
+    private IBrush NodeFillBrush = new SolidColorBrush(Color.Parse("#182233"));
+    private IBrush NodeBorderBrush = new SolidColorBrush(Color.Parse("#3B4A63"));
+    private IBrush NodeTextBrush = new SolidColorBrush(Color.Parse("#E9EEF7"));
+    private IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8E9AAF"));
+    private IBrush AccentBrush = new SolidColorBrush(Color.Parse("#4F9CF9"));
+    private IBrush AccentFillBrush = new SolidColorBrush(Color.Parse("#1B2C47"));
+    private IBrush SuccessBrush = new SolidColorBrush(Color.Parse("#55D187"));
+    private IBrush SuccessFillBrush = new SolidColorBrush(Color.Parse("#163126"));
+    private IBrush WarningBrush = new SolidColorBrush(Color.Parse("#F2B84B"));
+    private IBrush WarningFillBrush = new SolidColorBrush(Color.Parse("#352914"));
+    private IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#F06A6A"));
+    private IBrush ErrorFillBrush = new SolidColorBrush(Color.Parse("#3A1D22"));
+    private IBrush EdgeBrush = new SolidColorBrush(Color.Parse("#5B6B84"));
+    private IBrush EdgeDimBrush = new SolidColorBrush(Color.Parse("#2A3444"));
+    private IBrush PillBrush = new SolidColorBrush(Color.Parse("#F21A2331"));
+    private IBrush PillBorderBrush = new SolidColorBrush(Color.Parse("#6B7C99"));
+    private IBrush SelectedRingBrush = new SolidColorBrush(Color.Parse("#9DC7FF"));
+    private ThemeVariant? _paletteTheme;
 
     private GraphDocument? _attachedDocument;
     private GraphNode? _dragNode;
@@ -72,6 +74,7 @@ public sealed class GraphCanvas : Control
         Focusable = true;
         ClipToBounds = true;
         Cursor = new Cursor(StandardCursorType.Arrow);
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 
     public static readonly StyledProperty<GraphDocument?> DocumentProperty =
@@ -160,6 +163,8 @@ public sealed class GraphCanvas : Control
     {
         base.Render(context);
 
+        EnsurePalette();
+
         var bounds = new Rect(Bounds.Size);
         context.FillRectangle(CanvasBrush, bounds);
 
@@ -220,6 +225,45 @@ public sealed class GraphCanvas : Control
         new(
             double.IsInfinity(availableSize.Width) ? WorldWidth : availableSize.Width,
             double.IsInfinity(availableSize.Height) ? WorldHeight : availableSize.Height);
+
+    /// <summary>
+    /// Кисти холста берутся из активной темы приложения, чтобы граф корректно
+    /// выглядел и в тёмной, и в светлой теме.
+    /// </summary>
+    private void EnsurePalette()
+    {
+        var theme = ActualThemeVariant;
+        if (_paletteTheme == theme)
+        {
+            return;
+        }
+
+        _paletteTheme = theme;
+        CanvasBrush = GetBrush("AppCanvasBrush", "#0E141D");
+        GridBrush = GetBrush("AppGridBrush", "#1B2534");
+        NodeFillBrush = GetBrush("AppNodeBrush", "#182233");
+        NodeBorderBrush = GetBrush("AppNodeBorderBrush", "#3B4A63");
+        NodeTextBrush = GetBrush("AppTextBrush", "#E9EEF7");
+        MutedBrush = GetBrush("AppMutedBrush", "#8E9AAF");
+        AccentBrush = GetBrush("AppAccentBrush", "#4F9CF9");
+        AccentFillBrush = GetBrush("AppAccentSoftBrush", "#1B2C47");
+        SuccessBrush = GetBrush("AppGoodBrush", "#55D187");
+        SuccessFillBrush = GetBrush("AppGoodSoftBrush", "#163126");
+        WarningBrush = GetBrush("AppWarnBrush", "#F2B84B");
+        WarningFillBrush = GetBrush("AppWarnSoftBrush", "#352914");
+        ErrorBrush = GetBrush("AppBadBrush", "#F06A6A");
+        ErrorFillBrush = GetBrush("AppBadSoftBrush", "#3A1D22");
+        EdgeBrush = GetBrush("AppEdgeBrush", "#5B6B84");
+        EdgeDimBrush = GetBrush("AppEdgeDimBrush", "#2A3444");
+        PillBrush = GetBrush("AppPillBrush", "#F21A2331");
+        PillBorderBrush = GetBrush("AppPillBorderBrush", "#6B7C99");
+        SelectedRingBrush = GetBrush("AppSelectedRingBrush", "#9DC7FF");
+    }
+
+    private IBrush GetBrush(string key, string fallback) =>
+        this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush
+            ? brush
+            : new SolidColorBrush(Color.Parse(fallback));
 
     private void UpdateTransform()
     {

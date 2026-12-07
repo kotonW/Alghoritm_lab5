@@ -375,8 +375,13 @@ public sealed partial class GraphLaboratoryViewModel : ObservableObject
 
     public string StepsToggleText => IsStepsExpanded ? "Свернуть шаги" : "Развернуть шаги";
 
-    partial void OnPlaybackIntervalChanged(double value) =>
+    public string PlaybackIntervalText => $"{PlaybackInterval:0} мс";
+
+    partial void OnPlaybackIntervalChanged(double value)
+    {
         _timer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(value, 150, 3000));
+        OnPropertyChanged(nameof(PlaybackIntervalText));
+    }
 
     partial void OnMatrixKindIndexChanged(int value) => RefreshMatrix();
 

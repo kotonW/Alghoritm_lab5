@@ -27,6 +27,10 @@
           <SolidColorBrush x:Key="AppNodeBrush" Color="#182233" />
           <SolidColorBrush x:Key="AppNodeBorderBrush" Color="#3B4A63" />
           <SolidColorBrush x:Key="AppEdgeBrush" Color="#5B6B84" />
+          <SolidColorBrush x:Key="AppEdgeDimBrush" Color="#2A3444" />
+          <SolidColorBrush x:Key="AppPillBrush" Color="#F21A2331" />
+          <SolidColorBrush x:Key="AppPillBorderBrush" Color="#6B7C99" />
+          <SolidColorBrush x:Key="AppSelectedRingBrush" Color="#9DC7FF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F4F9" />
@@ -49,6 +53,10 @@
           <SolidColorBrush x:Key="AppNodeBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="AppNodeBorderBrush" Color="#AAB8CD" />
           <SolidColorBrush x:Key="AppEdgeBrush" Color="#8796AC" />
+          <SolidColorBrush x:Key="AppEdgeDimBrush" Color="#C7D0DE" />
+          <SolidColorBrush x:Key="AppPillBrush" Color="#F4FFFFFF" />
+          <SolidColorBrush x:Key="AppPillBorderBrush" Color="#8A9AB0" />
+          <SolidColorBrush x:Key="AppSelectedRingBrush" Color="#2563EB" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

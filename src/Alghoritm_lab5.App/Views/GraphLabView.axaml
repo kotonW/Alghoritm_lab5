@@ -234,7 +234,10 @@
                 <TextBlock Classes="muted" Text="Интервал" VerticalAlignment="Center" />
                 <Slider Width="120" Minimum="150" Maximum="2000"
                         Value="{Binding PlaybackInterval, Mode=TwoWay}" />
-                <TextBlock Classes="muted" Text="мс" VerticalAlignment="Center" />
+                <TextBlock Classes="muted"
+                           Text="{Binding PlaybackIntervalText}"
+                           MinWidth="56"
+                           VerticalAlignment="Center" />
               </StackPanel>
 
               <Button Grid.Column="4" Classes="ghost small" Command="{Binding ResetAlgorithmCommand}" Content="Сброс" />

@@ -28,5 +28,13 @@
         <views:GraphLabView DataContext="{Binding ShortestPath}" />
       </TabItem>
     </TabControl>
+
+    <Button Classes="ghost small"
+            Command="{Binding ToggleThemeCommand}"
+            Content="{Binding ThemeToggleText}"
+            ToolTip.Tip="Переключить светлую и тёмную тему"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,2,2,0" />
   </Grid>
 </Window>
