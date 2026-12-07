@@ -60,9 +60,12 @@ public static class MaxFlowAlgorithms
         var iteration = 1;
 
         steps.Add(AlgorithmStep.Create(
-            "Инициализация",
-            $"Остаточная сеть построена по {graph.Edges.Count} рёбрам. Начальный поток равен 0. " +
-            "На каждом шаге BFS ищет путь из истока в сток по рёбрам с положительным остатком пропускной способности.",
+            "Эдмондс—Карп: подготовка",
+            "Пропускная способность ребра — сколько по нему можно провести. Поток начинаем с нуля, " +
+            "поэтому подписи на рёбрах имеют вид «поток / пропускная способность». " +
+            "Остаточная сеть показывает, сколько ещё можно добавить, а обратные дуги позволяют отменить часть потока. " +
+            $"На каждой итерации BFS ищет увеличивающий путь из истока «{source.Name}» в сток «{sink.Name}» " +
+            "по дугам с положительным остатком.",
             accentNodes: [sourceId, sinkId],
             nodeLabels: sourceLabel,
             edgeLabels: FlowLabels(graph, flows, capacities),
@@ -76,8 +79,7 @@ public static class MaxFlowAlgorithms
             }
 
             steps.Add(AlgorithmStep.Create(
-                $"Поиск увеличивающего пути (итерация {iteration})",
-                $"BFS в остаточной сети ищет кратчайший по числу дуг путь из «{source.Name}» в «{sink.Name}». " +
+                $"Итерация {iteration}: ищем увеличивающий путь",
                 $"Текущий поток: {AlgorithmHelpers.W(totalFlow)}.",
                 accentNodes: [sourceId, sinkId],
                 nodeLabels: sourceLabel,
@@ -86,6 +88,14 @@ public static class MaxFlowAlgorithms
             var path = network.FindPath(index[sourceId], index[sinkId]);
             if (path is null)
             {
+                steps.Add(AlgorithmStep.Create(
+                    "Увеличивающий путь не найден",
+                    $"Сток «{sink.Name}» недостижим из истока «{source.Name}» по дугам с положительным остатком — " +
+                    "добавить поток больше нельзя.",
+                    accentNodes: [sourceId],
+                    nodeLabels: sourceLabel,
+                    edgeLabels: FlowLabels(graph, flows, capacities),
+                    dimOthers: true));
                 break;
             }
 
@@ -107,10 +117,10 @@ public static class MaxFlowAlgorithms
 
             steps.Add(AlgorithmStep.Create(
                 "Увеличивающий путь найден",
-                $"Путь: {pathText}. Остаточные пропускные способности дуг: " +
+                $"Путь: {pathText}. Остатки его дуг: " +
                 string.Join(", ", path.Select(arc =>
                     $"{nodes[arc.FromNode].Name}→{nodes[arc.ToNode].Name}: {AlgorithmHelpers.W(arc.Residual)}")) +
-                $". Минимальный остаток (узкое место) = {AlgorithmHelpers.W(bottleneck)}.",
+                $". Узкое место — минимальный остаток {AlgorithmHelpers.W(bottleneck)}: столько можно добавить на весь путь.",
                 accentNodes: pathNodeIds,
                 accentEdges: pathEdgeIds,
                 nodeLabels: sourceLabel,
@@ -132,8 +142,8 @@ public static class MaxFlowAlgorithms
 
             steps.Add(AlgorithmStep.Create(
                 $"Поток увеличен на {AlgorithmHelpers.W(bottleneck)}",
-                $"По пути {pathText} добавлено {AlgorithmHelpers.W(bottleneck)} единиц потока. " +
-                $"Суммарный поток стал равен {AlgorithmHelpers.W(totalFlow)}. Подписи на рёбрах: поток / пропускная способность.",
+                $"Остатки прямых дуг пути уменьшились на {AlgorithmHelpers.W(bottleneck)}, обратных — увеличились. " +
+                $"Суммарный поток: {AlgorithmHelpers.W(totalFlow)}.",
                 accentNodes: pathNodeIds,
                 successNodes: [sourceId, sinkId],
                 accentEdges: pathEdgeIds,
@@ -158,8 +168,10 @@ public static class MaxFlowAlgorithms
 
         steps.Add(AlgorithmStep.Create(
             "Максимальный поток найден",
-            $"Увеличивающих путей больше нет. Максимальный поток = {AlgorithmHelpers.W(totalFlow)}. " +
-            $"Минимальный разрез: {cutText}. Сумма пропускных способностей рёбер разреза равна максимальному потоку (теорема Форда—Фалкерсона).",
+            $"Максимальный поток равен {AlgorithmHelpers.W(totalFlow)}. " +
+            "Достижимые из истока вершины остаточной сети образуют одну часть разреза, остальные — другую. " +
+            $"Рёбра в недостижимую часть — минимальный разрез: {cutText}. " +
+            "Его пропускная способность равна потоку (теорема Форда—Фалкерсона).",
             successNodes: Enumerable.Range(0, nodes.Count)
                 .Where(i => reachable[i])
                 .Select(i => nodes[i].Id),

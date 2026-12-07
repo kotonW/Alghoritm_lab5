@@ -50,12 +50,13 @@ public static class MinimumSpanningTreeAlgorithms
         var total = 0.0;
 
         steps.Add(AlgorithmStep.Create(
-            "Инициализация Краскала",
-            $"Все {orderedEdges.Count} рёбер(а) отсортированы по весу: " +
+            "Краскал: подготовка",
+            "Нужно соединить все вершины без циклов с минимальной суммой весов. Краскал сортирует рёбра по весу " +
+            "и берёт очередное самое лёгкое, если оно не замыкает цикл. Сначала каждая вершина — отдельная компонента связности. " +
+            $"Рёбра по возрастанию веса: " +
             string.Join(", ", orderedEdges.Take(20).Select(edge =>
                 $"{AlgorithmHelpers.EdgeName(graph, edge)}={AlgorithmHelpers.W(edge.Weight)}")) +
-            (orderedEdges.Count > 20 ? " …" : string.Empty) +
-            ". Каждая вершина сначала образует отдельное множество.",
+            (orderedEdges.Count > 20 ? " …" : string.Empty) + ".",
             dimOthers: true));
 
         foreach (var edge in orderedEdges)
@@ -71,9 +72,8 @@ public static class MinimumSpanningTreeAlgorithms
             if (dsu.Find(from) == dsu.Find(to))
             {
                 steps.Add(AlgorithmStep.Create(
-                    $"Пропускаем {AlgorithmHelpers.EdgeName(graph, edge)}",
-                    $"Ребро {AlgorithmHelpers.EdgeName(graph, edge)} с весом {AlgorithmHelpers.W(edge.Weight)} " +
-                    "соединяет вершины одной компоненты и образует цикл, поэтому в дерево не включается.",
+                    $"Пропускаем ребро {AlgorithmHelpers.EdgeName(graph, edge)} ({AlgorithmHelpers.W(edge.Weight)})",
+                    "Концы ребра уже в одной компоненте: добавление замкнуло бы цикл. Пропускаем его.",
                     accentNodes: [edge.FromId, edge.ToId],
                     successEdges: tree.Select(item => item.Id),
                     warningEdges: [edge.Id]));
@@ -85,9 +85,9 @@ public static class MinimumSpanningTreeAlgorithms
             total += edge.Weight;
 
             steps.Add(AlgorithmStep.Create(
-                $"Включаем {AlgorithmHelpers.EdgeName(graph, edge)}",
-                $"Ребро {AlgorithmHelpers.EdgeName(graph, edge)} (вес {AlgorithmHelpers.W(edge.Weight)}) " +
-                $"соединяет разные компоненты и включается в дерево. Суммарный вес: {AlgorithmHelpers.W(total)}.",
+                $"Берём ребро {AlgorithmHelpers.EdgeName(graph, edge)} ({AlgorithmHelpers.W(edge.Weight)})",
+                $"Концы ребра в разных компонентах — цикл не возникает. Включаем его в дерево; " +
+                $"рёбер: {tree.Count} из {nodes.Count - 1}, суммарный вес: {AlgorithmHelpers.W(total)}.",
                 accentNodes: [edge.FromId, edge.ToId],
                 successEdges: tree.Select(item => item.Id)));
         }
@@ -108,9 +108,10 @@ public static class MinimumSpanningTreeAlgorithms
         visited[start] = true;
 
         steps.Add(AlgorithmStep.Create(
-            "Инициализация Прима",
-            $"Стартовая вершина дерева — {nodes[start].Name}. На каждом шаге выбирается ребро минимального веса, " +
-            "соединяющее уже построенное дерево с ещё не добавленной вершиной.",
+            "Прим: подготовка",
+            "Дерево растёт из стартовой вершины. На каждом шаге берётся минимальное ребро, соединяющее дерево " +
+            "с вершиной вне его: более дешёвого способа присоединить эту вершину всё равно нет. " +
+            $"Стартовая вершина — {nodes[start].Name}.",
             accentNodes: [nodes[start].Id],
             dimOthers: true));
 
@@ -163,8 +164,7 @@ public static class MinimumSpanningTreeAlgorithms
                 visited[next] = true;
                 steps.Add(AlgorithmStep.Create(
                     "Новая компонента связности",
-                    $"Из текущего дерева нет рёбер в непосещённые вершины. Добавляем вершину {nodes[next].Name} " +
-                    "как начало новой компоненты (граф несвязный, строится остовный лес).",
+                    $"Из дерева нет рёбер в непосещённые вершины — граф несвязный. Начинаем новую компоненту с {nodes[next].Name}.",
                     accentNodes: [nodes[next].Id],
                     successEdges: tree.Select(edge => edge.Id)));
                 continue;
@@ -175,10 +175,9 @@ public static class MinimumSpanningTreeAlgorithms
             total += best.Weight;
 
             steps.Add(AlgorithmStep.Create(
-                $"Добавляем {AlgorithmHelpers.EdgeName(graph, best)}",
-                $"Минимальное ребро, выходящее из дерева, — {AlgorithmHelpers.EdgeName(graph, best)} " +
-                $"(вес {AlgorithmHelpers.W(best.Weight)}). Вершина {nodes[bestOther].Name} добавлена в дерево. " +
-                $"Суммарный вес: {AlgorithmHelpers.W(total)}.",
+                $"Добавляем {AlgorithmHelpers.EdgeName(graph, best)} ({AlgorithmHelpers.W(best.Weight)})",
+                $"Это минимальное ребро на границе дерева. Присоединяем {nodes[bestOther].Name}; " +
+                $"рёбер: {tree.Count} из {nodes.Count - 1}, суммарный вес: {AlgorithmHelpers.W(total)}.",
                 accentNodes: [best.FromId, best.ToId],
                 successEdges: tree.Select(edge => edge.Id)));
         }
@@ -204,8 +203,10 @@ public static class MinimumSpanningTreeAlgorithms
 
         steps.Add(AlgorithmStep.Create(
             "Минимальное остовное дерево построено",
-            $"{algorithmName}: вес = {AlgorithmHelpers.W(total)}, рёбер = {tree.Count}. " +
-            $"{(isSpanning ? "Дерево охватывает все вершины." : "Граф несвязный — получен минимальный остовный лес.")} " +
+            $"{algorithmName}: вес дерева = {AlgorithmHelpers.W(total)}, рёбер = {tree.Count}. " +
+            (isSpanning
+                ? "Все вершины соединены, циклов нет. "
+                : "Граф несвязный — получен минимальный остовный лес. ") +
             $"Состав: {treeText}.",
             successNodes: treeNodeIds,
             successEdges: tree.Select(edge => edge.Id),

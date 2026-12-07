@@ -51,10 +51,12 @@ public static class TraversalAlgorithms
                 queue.Enqueue(componentStart);
 
                 steps.Add(AlgorithmStep.Create(
-                    componentNumber == 1 ? "Инициализация BFS" : $"Компонента связности №{componentNumber}",
+                    componentNumber == 1 ? "BFS: начало обхода" : $"BFS: компонента связности №{componentNumber}",
                     componentNumber == 1
-                        ? $"Стартовая вершина {componentStart.Name} помещена в очередь. Вес рёбер на порядок обхода не влияет, но отображается на графе."
-                        : $"Вершина {componentStart.Name} ещё не посещена — начинаем обход новой компоненты связности.",
+                        ? $"BFS обходит граф «слоями»: сначала стартовая вершина {componentStart.Name}, затем все её соседи, " +
+                          "затем соседи соседей. Открытые вершины ждут в очереди: первой обрабатывается открытая раньше всех (FIFO). " +
+                          "Номер открытия показан под вершиной; вес рёбер на порядок обхода не влияет."
+                        : $"Остались непосещённые вершины — граф несвязный. Начинаем обход новой компоненты из {componentStart.Name}.",
                     accentNodes: [componentStart.Id],
                     nodeLabels: Labels(discoveryOrder),
                     dimOthers: true));
@@ -68,9 +70,9 @@ public static class TraversalAlgorithms
 
                 var queueAfter = queue.Select(node => node.Name).ToList();
                 steps.Add(AlgorithmStep.Create(
-                    $"Извлекаем {current.Name}",
-                    $"Вершина {current.Name} извлечена из очереди и считается посещённой. " +
-                    $"Очередь после извлечения: {(queueAfter.Count == 0 ? "пуста" : AlgorithmHelpers.JoinNames(queueAfter))}.",
+                    $"Извлекаем {current.Name} из очереди",
+                    $"Извлекаем {current.Name} и помечаем посещённой. Проверяем её соседей; уже открытые пропускаем. " +
+                    $"В очереди осталось: {(queueAfter.Count == 0 ? "пусто" : AlgorithmHelpers.JoinNames(queueAfter))}.",
                     accentNodes: [current.Id],
                     successNodes: visited,
                     warningNodes: queue.Select(node => node.Id),
@@ -91,9 +93,10 @@ public static class TraversalAlgorithms
 
                     var queueNow = queue.Select(node => node.Name).ToList();
                     steps.Add(AlgorithmStep.Create(
-                        $"Обнаружена {other.Name}",
-                        $"Из {current.Name} по ребру {current.Name}—{other.Name} (вес {AlgorithmHelpers.W(edge.Weight)}) " +
-                        $"достигнута вершина {other.Name}. Она добавлена в очередь: {AlgorithmHelpers.JoinNames(queueNow)}.",
+                        $"Открываем {other.Name}",
+                        $"Ребро {current.Name}—{other.Name} ведёт в ещё не открытую вершину {other.Name}. " +
+                        $"Записываем порядок открытия {discoveryOrder[other.Id]}, добавляем ребро в дерево обхода " +
+                        $"и ставим {other.Name} в очередь: {AlgorithmHelpers.JoinNames(queueNow)}.",
                         accentNodes: [other.Id],
                         successNodes: visited,
                         warningNodes: queue.Select(node => node.Id),
@@ -114,9 +117,14 @@ public static class TraversalAlgorithms
         }
 
         var orderNames = order.Select(id => graph.FindNode(id)?.Name ?? "?").ToList();
+        var isSpanning = order.Count == graph.Nodes.Count;
         steps.Add(AlgorithmStep.Create(
-            "Обход завершён",
-            $"BFS посетил {order.Count} вершин(ы). Порядок обхода: {AlgorithmHelpers.JoinNames(orderNames)}.",
+            "BFS завершён",
+            $"Порядок открытия: {AlgorithmHelpers.JoinNames(orderNames)}. " +
+            (isSpanning
+                ? "Все вершины достижимы, рёбра образуют дерево обхода BFS: путь от старта до любой вершины содержит минимальное число рёбер. "
+                : "Граф несвязный — получен лес обхода. ") +
+            "Время работы — O(V + E).",
             successNodes: order,
             successEdges: treeEdges,
             nodeLabels: Labels(discoveryOrder),
@@ -144,6 +152,13 @@ public static class TraversalAlgorithms
         var componentNumber = 1;
         var componentStart = start;
 
+        steps.Add(AlgorithmStep.Create(
+            "DFS: начало обхода",
+            "DFS уходит вглубь по непосещённым соседям, а из тупика возвращается назад. " +
+            $"Стек хранит текущий путь; начинаем со стартовой вершины {start.Name}.",
+            accentNodes: [start.Id],
+            dimOthers: true));
+
         while (true)
         {
             if (!visited.Contains(componentStart.Id))
@@ -151,8 +166,8 @@ public static class TraversalAlgorithms
                 if (componentNumber > 1)
                 {
                     steps.Add(AlgorithmStep.Create(
-                        $"Компонента связности №{componentNumber}",
-                        $"Все вершины предыдущей компоненты обработаны. Начинаем DFS из вершины {componentStart.Name}.",
+                        $"DFS: компонента связности №{componentNumber}",
+                        $"В графе остались непосещённые вершины — он несвязный. Начинаем новый обход из {componentStart.Name}.",
                         accentNodes: [componentStart.Id],
                         nodeLabels: Labels(visitedOrder),
                         dimOthers: true));
@@ -172,10 +187,14 @@ public static class TraversalAlgorithms
         }
 
         var orderNames = order.Select(id => graph.FindNode(id)?.Name ?? "?").ToList();
+        var isSpanning = order.Count == graph.Nodes.Count;
         steps.Add(AlgorithmStep.Create(
-            "Обход завершён",
-            $"DFS посетил {order.Count} вершин(ы). Порядок обхода: {AlgorithmHelpers.JoinNames(orderNames)}. " +
-            "Возвраты по стеку показаны отдельными шагами.",
+            "DFS завершён",
+            $"Порядок входа: {AlgorithmHelpers.JoinNames(orderNames)}. " +
+            (isSpanning
+                ? "Рёбра образуют дерево обхода DFS. DFS не гарантирует кратчайших путей. "
+                : "Граф несвязный — получен лес обхода DFS. ") +
+            "Время работы — O(V + E).",
             successNodes: order,
             successEdges: treeEdges,
             nodeLabels: Labels(visitedOrder),
@@ -198,8 +217,8 @@ public static class TraversalAlgorithms
 
             steps.Add(AlgorithmStep.Create(
                 $"Входим в {node.Name}",
-                $"Вершина {node.Name} посещена (порядок {order.Count}). Стек обхода: " +
-                $"{AlgorithmHelpers.JoinNames(stack.Select(item => item.Name))}.",
+                $"Посещаем {node.Name} — {order.Count}-ю вершину по счёту. Кладём её в стек: " +
+                $"{AlgorithmHelpers.JoinNames(stack.Select(item => item.Name))}. Переходим к первому непосещённому соседу.",
                 accentNodes: [node.Id],
                 successNodes: visited,
                 successEdges: treeEdges,
@@ -214,8 +233,8 @@ public static class TraversalAlgorithms
 
                 treeEdges.Add(edge.Id);
                 steps.Add(AlgorithmStep.Create(
-                    $"Переход {node.Name} → {other.Name}",
-                    $"Идём по ребру {node.Name}—{other.Name} (вес {AlgorithmHelpers.W(edge.Weight)}) в ещё не посещённую вершину {other.Name}.",
+                    $"Идём вглубь: {node.Name} → {other.Name}",
+                    $"Спускаемся по ребру {node.Name}—{other.Name} в непосещённую вершину {other.Name}.",
                     accentNodes: [other.Id],
                     successNodes: visited,
                     accentEdges: [edge.Id],
@@ -225,8 +244,8 @@ public static class TraversalAlgorithms
                 Visit(other);
 
                 steps.Add(AlgorithmStep.Create(
-                    $"Возврат из {other.Name}",
-                    $"Вершина {other.Name} полностью обработана, возвращаемся в {node.Name}. " +
+                    $"Возврат из {other.Name} в {node.Name}",
+                    $"У {other.Name} не осталось непосещённых соседей — возвращаемся в {node.Name}. " +
                     $"Стек: {AlgorithmHelpers.JoinNames(stack.Select(item => item.Name))}.",
                     accentNodes: [node.Id],
                     successNodes: visited,

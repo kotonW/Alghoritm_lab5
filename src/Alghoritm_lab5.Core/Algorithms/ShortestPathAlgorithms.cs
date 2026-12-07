@@ -32,9 +32,10 @@ public static class ShortestPathAlgorithms
         distances[sourceId] = 0;
 
         steps.Add(AlgorithmStep.Create(
-            "Инициализация Дейкстры",
-            $"Расстояние до стартовой вершины {source.Name} равно 0, до остальных — ∞. " +
-            "На каждом шаге выбирается непосещённая вершина с минимальным расстоянием и выполняется релаксация её рёбер.",
+            "Дейкстра: подготовка",
+            $"Алгоритм ищет кратчайшие пути от {source.Name} до всех вершин. d[v] — текущее лучшее расстояние: " +
+            "у старта 0, у остальных ∞. На каждом шаге фиксируется вершина с минимальным d — более короткий путь " +
+            "к ней уже не найдётся, — после чего пересчитываются расстояния её соседей. Веса рёбер должны быть неотрицательными.",
             accentNodes: [sourceId],
             nodeLabels: DistanceLabels(graph, distances),
             dimOthers: true));
@@ -55,10 +56,12 @@ public static class ShortestPathAlgorithms
             settled.Add(current.Id);
 
             steps.Add(AlgorithmStep.Create(
-                $"Выбираем {current.Name}",
-                $"Непосещённая вершина с минимальным расстоянием — {current.Name} " +
-                $"(d = {AlgorithmHelpers.W(distances[current.Id])}). Она окончательно зафиксирована: " +
-                "для неотрицательных весов более короткий путь к ней уже не найдётся.",
+                $"Выбираем {current.Name}: d = {AlgorithmHelpers.W(distances[current.Id])}" +
+                (current.Id == targetId ? " (цель)" : string.Empty),
+                $"Минимальное d среди незафиксированных — у {current.Name}. Фиксируем её. " +
+                (current.Id == targetId
+                    ? "Цель достигнута, поиск завершён."
+                    : "Пересчитываем расстояния её соседей."),
                 accentNodes: [current.Id],
                 successNodes: settled,
                 nodeLabels: DistanceLabels(graph, distances)));
@@ -84,11 +87,11 @@ public static class ShortestPathAlgorithms
                     previousEdge[other.Id] = edge.Id;
 
                     steps.Add(AlgorithmStep.Create(
-                        $"Релаксация {current.Name} → {other.Name}",
-                        $"Через {current.Name} до {other.Name} можно добраться за " +
-                        $"{AlgorithmHelpers.W(distances[current.Id])} + {AlgorithmHelpers.W(edge.Weight)} = " +
-                        $"{AlgorithmHelpers.W(candidate)}. Это меньше прежнего значения " +
-                        $"{(double.IsPositiveInfinity(old) ? "∞" : AlgorithmHelpers.W(old))} — расстояние обновлено.",
+                        $"Улучшаем путь в {other.Name}: {(double.IsPositiveInfinity(old) ? "∞" : AlgorithmHelpers.W(old))} → {AlgorithmHelpers.W(candidate)}",
+                        $"Через {current.Name} до {other.Name}: {AlgorithmHelpers.W(distances[current.Id])} + " +
+                        $"{AlgorithmHelpers.W(edge.Weight)} = {AlgorithmHelpers.W(candidate)}. " +
+                        $"Это меньше текущего d = {(double.IsPositiveInfinity(old) ? "∞" : AlgorithmHelpers.W(old))} — " +
+                        $"обновляем расстояние и предшественника ({current.Name}).",
                         accentNodes: [other.Id],
                         successNodes: settled,
                         accentEdges: [edge.Id],
@@ -97,10 +100,9 @@ public static class ShortestPathAlgorithms
                 else
                 {
                     steps.Add(AlgorithmStep.Create(
-                        $"Без улучшения: {current.Name} → {other.Name}",
-                        $"Путь через {current.Name} даёт {AlgorithmHelpers.W(candidate)}, " +
-                        $"а текущее расстояние до {other.Name} равно {AlgorithmHelpers.W(distances[other.Id])}. " +
-                        "Значение не изменяется.",
+                        $"Проверяем {current.Name} → {other.Name}: без улучшения",
+                        $"Через {current.Name} вышло бы {AlgorithmHelpers.W(candidate)}, а текущее d = " +
+                        $"{AlgorithmHelpers.W(distances[other.Id])} не больше. Оставляем прежнее значение.",
                         accentNodes: [current.Id],
                         successNodes: settled,
                         warningEdges: [edge.Id],
@@ -113,8 +115,7 @@ public static class ShortestPathAlgorithms
         {
             steps.Add(AlgorithmStep.Create(
                 "Путь не существует",
-                $"Вершина {target.Name} недостижима из {source.Name}: все достижимые вершины обработаны, " +
-                "а расстояние до цели осталось равным ∞.",
+                $"Достижимые из {source.Name} вершины закончились, а {target.Name} осталась с d = ∞. Пути между ними нет.",
                 warningNodes: [targetId],
                 successNodes: settled,
                 nodeLabels: DistanceLabels(graph, distances),
@@ -151,8 +152,8 @@ public static class ShortestPathAlgorithms
 
         steps.Add(AlgorithmStep.Create(
             "Кратчайший путь найден",
-            $"Путь: {pathText}. Длина = {AlgorithmHelpers.W(distances[targetId])}. " +
-            "Зелёным выделены вершины и рёбра итогового пути.",
+            $"Восстанавливаем путь по предшественникам: {pathText}. " +
+            $"Длина = {AlgorithmHelpers.W(distances[targetId])}.",
             successNodes: path,
             successEdges: pathEdges,
             nodeLabels: DistanceLabels(graph, distances),

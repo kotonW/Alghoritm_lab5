@@ -150,7 +150,8 @@ public sealed partial class GraphLaboratoryViewModel : ObservableObject
     public string CurrentStepTitle => CurrentStep?.Title ?? "Шаг не выбран";
 
     public string CurrentStepDescription =>
-        CurrentStep?.Description ?? "Запустите алгоритм и используйте кнопки «Назад», «Далее» или «Пуск», чтобы просмотреть шаги.";
+        CurrentStep?.Description ??
+        $"{Description}\n\nНажмите «Выполнить алгоритм», затем «Далее» или «Пуск», чтобы просмотреть шаги.";
 
     public string StepPositionText => Steps.Count == 0
         ? "Шаги не построены"
