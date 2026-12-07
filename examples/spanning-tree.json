@@ -1,0 +1,131 @@
+{
+  "format": "graph-lab-mst",
+  "version": 1,
+  "graph": {
+    "format": "graph-lab",
+    "version": 1,
+    "name": "Пример для MST",
+    "isDirected": false,
+    "nodes": [
+      {
+        "id": "c374c617-ddc3-422a-95f9-e4292fd21f7d",
+        "name": "A",
+        "x": 110,
+        "y": 120
+      },
+      {
+        "id": "2cc01d2b-e398-4b6c-a744-cc5798a1ef9b",
+        "name": "B",
+        "x": 320,
+        "y": 75
+      },
+      {
+        "id": "51843562-d27f-4a2b-94f2-a82c9e300edb",
+        "name": "C",
+        "x": 560,
+        "y": 110
+      },
+      {
+        "id": "702856e8-f7ed-4533-b044-02cece9de611",
+        "name": "D",
+        "x": 250,
+        "y": 310
+      },
+      {
+        "id": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "name": "E",
+        "x": 500,
+        "y": 330
+      },
+      {
+        "id": "241a50a2-b1e7-47c7-bd3d-10777c01308a",
+        "name": "F",
+        "x": 720,
+        "y": 250
+      },
+      {
+        "id": "637eaadb-8c05-431b-8cd6-4320334af220",
+        "name": "G",
+        "x": 840,
+        "y": 410
+      }
+    ],
+    "edges": [
+      {
+        "id": "eac778f9-f8e4-49c1-9daf-c008cf2ca54e",
+        "from": "c374c617-ddc3-422a-95f9-e4292fd21f7d",
+        "to": "2cc01d2b-e398-4b6c-a744-cc5798a1ef9b",
+        "weight": 7
+      },
+      {
+        "id": "efa72e10-712d-4793-b40d-9ffce57d7166",
+        "from": "c374c617-ddc3-422a-95f9-e4292fd21f7d",
+        "to": "702856e8-f7ed-4533-b044-02cece9de611",
+        "weight": 5
+      },
+      {
+        "id": "7e9f755f-0d1e-4617-9f4d-8cb6163296e9",
+        "from": "2cc01d2b-e398-4b6c-a744-cc5798a1ef9b",
+        "to": "51843562-d27f-4a2b-94f2-a82c9e300edb",
+        "weight": 8
+      },
+      {
+        "id": "e814fdce-4ea7-42ae-8246-d50a52709b67",
+        "from": "2cc01d2b-e398-4b6c-a744-cc5798a1ef9b",
+        "to": "702856e8-f7ed-4533-b044-02cece9de611",
+        "weight": 9
+      },
+      {
+        "id": "6e1f6309-7002-4da4-9b29-bc402ded5d5b",
+        "from": "2cc01d2b-e398-4b6c-a744-cc5798a1ef9b",
+        "to": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "weight": 7
+      },
+      {
+        "id": "09e59d06-1c19-407b-8bb9-2c3e769b6107",
+        "from": "51843562-d27f-4a2b-94f2-a82c9e300edb",
+        "to": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "weight": 5
+      },
+      {
+        "id": "aca0ca8a-0a53-4540-9e56-2b61cd8dcffb",
+        "from": "702856e8-f7ed-4533-b044-02cece9de611",
+        "to": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "weight": 15
+      },
+      {
+        "id": "8700cca8-0cbf-4ecc-ac28-a6322d601f59",
+        "from": "702856e8-f7ed-4533-b044-02cece9de611",
+        "to": "241a50a2-b1e7-47c7-bd3d-10777c01308a",
+        "weight": 6
+      },
+      {
+        "id": "aa071728-250e-48bf-9d83-d2252c7dffd8",
+        "from": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "to": "241a50a2-b1e7-47c7-bd3d-10777c01308a",
+        "weight": 8
+      },
+      {
+        "id": "02c5e4a1-cab3-47b4-9ded-2338fe22df5b",
+        "from": "82ad8ac8-ac96-40b1-8e33-03204645a77a",
+        "to": "637eaadb-8c05-431b-8cd6-4320334af220",
+        "weight": 9
+      },
+      {
+        "id": "0b0f1c43-b611-495c-b31e-8ad28209a7d7",
+        "from": "241a50a2-b1e7-47c7-bd3d-10777c01308a",
+        "to": "637eaadb-8c05-431b-8cd6-4320334af220",
+        "weight": 11
+      }
+    ]
+  },
+  "treeEdgeIds": [
+    "efa72e10-712d-4793-b40d-9ffce57d7166",
+    "09e59d06-1c19-407b-8bb9-2c3e769b6107",
+    "8700cca8-0cbf-4ecc-ac28-a6322d601f59",
+    "eac778f9-f8e4-49c1-9daf-c008cf2ca54e",
+    "6e1f6309-7002-4da4-9b29-bc402ded5d5b",
+    "02c5e4a1-cab3-47b4-9ded-2338fe22df5b"
+  ],
+  "totalWeight": 39
+}

@@ -1,0 +1,106 @@
+{
+  "format": "graph-lab",
+  "version": 1,
+  "name": "Транспортная сеть",
+  "isDirected": true,
+  "nodes": [
+    {
+      "id": "5be58ddc-13a5-4f93-8673-f6f7a27cb2de",
+      "name": "S",
+      "x": 90,
+      "y": 250
+    },
+    {
+      "id": "0c72233b-c0d9-4ea4-8cf7-54a1e0443ed2",
+      "name": "A",
+      "x": 300,
+      "y": 90
+    },
+    {
+      "id": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "name": "B",
+      "x": 300,
+      "y": 410
+    },
+    {
+      "id": "09ff35a5-e4f1-4558-bf86-2559a9813d09",
+      "name": "C",
+      "x": 540,
+      "y": 80
+    },
+    {
+      "id": "e8094cbf-9958-48d5-8ba7-14b30e6515dc",
+      "name": "D",
+      "x": 540,
+      "y": 410
+    },
+    {
+      "id": "ed0c0070-62d3-4b43-8f27-42df77fbf39c",
+      "name": "T",
+      "x": 790,
+      "y": 250
+    }
+  ],
+  "edges": [
+    {
+      "id": "45633586-dc0a-431e-af77-ff44f60c163c",
+      "from": "5be58ddc-13a5-4f93-8673-f6f7a27cb2de",
+      "to": "0c72233b-c0d9-4ea4-8cf7-54a1e0443ed2",
+      "weight": 16
+    },
+    {
+      "id": "29e9a766-8187-4748-9fcd-721ab62d8659",
+      "from": "5be58ddc-13a5-4f93-8673-f6f7a27cb2de",
+      "to": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "weight": 13
+    },
+    {
+      "id": "8e75d7ff-374f-4993-a120-14c75f62d96c",
+      "from": "0c72233b-c0d9-4ea4-8cf7-54a1e0443ed2",
+      "to": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "weight": 10
+    },
+    {
+      "id": "aa7eb953-479c-4c83-9edb-8d749a4e019e",
+      "from": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "to": "0c72233b-c0d9-4ea4-8cf7-54a1e0443ed2",
+      "weight": 4
+    },
+    {
+      "id": "535ecd6a-374c-4c4e-857d-18e3343c7f07",
+      "from": "0c72233b-c0d9-4ea4-8cf7-54a1e0443ed2",
+      "to": "09ff35a5-e4f1-4558-bf86-2559a9813d09",
+      "weight": 12
+    },
+    {
+      "id": "1a4a7005-2988-4b07-a007-2ea69a3a349a",
+      "from": "09ff35a5-e4f1-4558-bf86-2559a9813d09",
+      "to": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "weight": 9
+    },
+    {
+      "id": "0a51fc94-b919-4204-abe5-685420c5fd20",
+      "from": "0c9a3ed4-dccd-48e6-8ad4-b224c44d40b6",
+      "to": "e8094cbf-9958-48d5-8ba7-14b30e6515dc",
+      "weight": 14
+    },
+    {
+      "id": "ec4cf067-3923-40d7-a499-2f04013956b0",
+      "from": "e8094cbf-9958-48d5-8ba7-14b30e6515dc",
+      "to": "09ff35a5-e4f1-4558-bf86-2559a9813d09",
+      "weight": 7
+    },
+    {
+      "id": "72d83a24-0ab8-41d1-bdc3-dfa39e1ca9b5",
+      "from": "09ff35a5-e4f1-4558-bf86-2559a9813d09",
+      "to": "ed0c0070-62d3-4b43-8f27-42df77fbf39c",
+      "weight": 20
+    },
+    {
+      "id": "4db60b00-c780-40a7-b114-e765d13017cf",
+      "from": "e8094cbf-9958-48d5-8ba7-14b30e6515dc",
+      "to": "ed0c0070-62d3-4b43-8f27-42df77fbf39c",
+      "weight": 4
+    }
+  ]
+}

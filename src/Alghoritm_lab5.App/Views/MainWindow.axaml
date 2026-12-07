@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Alghoritm_lab5.App.ViewModels"
+        xmlns:views="using:Alghoritm_lab5.App.Views"
+        x:Class="Alghoritm_lab5.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Лабораторная работа №5 — алгоритмы на графах"
+        Width="1280"
+        Height="760"
+        MinWidth="1000"
+        MinHeight="560"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+  <Grid RowDefinitions="Auto,*" Margin="8" RowSpacing="8">
+    <Border Grid.Row="0" Classes="panel" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <Border Width="40" Height="40"
+                CornerRadius="11"
+                Background="{DynamicResource AppAccentSoftBrush}"
+                VerticalAlignment="Center">
+          <TextBlock Text="5"
+                     FontSize="18"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource AppAccentBrush}"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Classes="app-title" FontSize="17" Text="Лабораторная работа №5 — графы и алгоритмы на графах" />
+          <TextBlock Classes="muted"
+                     FontSize="11"
+                     Text="Редактор графов · обход BFS/DFS · максимальный поток · минимальное остовное дерево · кратчайший путь" />
+        </StackPanel>
+
+        <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+          <Border Classes="chip"><TextBlock Classes="muted" Text="BFS / DFS" /></Border>
+          <Border Classes="chip"><TextBlock Classes="muted" Text="Эдмондс—Карп" /></Border>
+          <Border Classes="chip"><TextBlock Classes="muted" Text="Краскал / Прим" /></Border>
+          <Border Classes="chip"><TextBlock Classes="muted" Text="Дейкстра" /></Border>
+        </WrapPanel>
+      </Grid>
+    </Border>
+
+    <TabControl Grid.Row="1">
+      <TabItem Header="{Binding Traversal.TabTitle}">
+        <views:GraphLabView DataContext="{Binding Traversal}" />
+      </TabItem>
+      <TabItem Header="{Binding MaxFlow.TabTitle}">
+        <views:GraphLabView DataContext="{Binding MaxFlow}" />
+      </TabItem>
+      <TabItem Header="{Binding Mst.TabTitle}">
+        <views:GraphLabView DataContext="{Binding Mst}" />
+      </TabItem>
+      <TabItem Header="{Binding ShortestPath.TabTitle}">
+        <views:GraphLabView DataContext="{Binding ShortestPath}" />
+      </TabItem>
+    </TabControl>
+  </Grid>
+</Window>

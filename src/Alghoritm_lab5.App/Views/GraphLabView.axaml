@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Alghoritm_lab5.App.ViewModels"
+             xmlns:controls="using:Alghoritm_lab5.App.Controls"
+             xmlns:models="using:Alghoritm_lab5.Core.Models"
+             xmlns:algorithms="using:Alghoritm_lab5.Core.Algorithms"
+             x:Class="Alghoritm_lab5.App.Views.GraphLabView"
+             x:DataType="vm:GraphLaboratoryViewModel">
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="NodeItemTemplate" x:DataType="models:GraphNode">
+      <TextBlock Text="{Binding Name}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+    <Border Grid.Row="0" Classes="panel" Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="app-title" FontSize="17" Text="{Binding Title}" />
+          <TextBlock Classes="muted" FontSize="11" Text="{Binding Description}" MaxWidth="860" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+          <TextBlock Classes="value" Text="{Binding GraphInfo}" HorizontalAlignment="Right" />
+          <TextBlock Classes="muted" FontSize="11" Text="JSON · матрица CSV · протокол шагов TXT" HorizontalAlignment="Right" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,360" ColumnSpacing="8">
+      <Border Grid.Column="0" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <WrapPanel>
+            <Button Classes="ghost small" Command="{Binding NewGraphCommand}" Content="Новый" Margin="0,0,6,4" />
+            <Button Classes="ghost small" Command="{Binding LoadSampleCommand}" Content="Пример" Margin="0,0,6,4" />
+            <Button Classes="ghost small" Command="{Binding LoadGraphCommand}" Content="Открыть" Margin="0,0,6,4" />
+            <Button Classes="ghost small" Command="{Binding SaveGraphCommand}" Content="Сохранить" Margin="0,0,10,4" />
+
+            <Border Width="1" Height="24" Background="{DynamicResource AppBorderBrush}" Margin="0,0,10,4" />
+
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Выбор"
+                         IsChecked="{Binding IsSelectMode, Mode=TwoWay}" Margin="0,0,10,4" />
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Вершина"
+                         IsChecked="{Binding IsAddNodeMode, Mode=TwoWay}" Margin="0,0,10,4" />
+            <RadioButton Classes="mode" GroupName="EditorMode" Content="Ребро"
+                         IsChecked="{Binding IsAddEdgeMode, Mode=TwoWay}" Margin="0,0,10,4" />
+
+            <Button Classes="danger small" Command="{Binding DeleteSelectedCommand}"
+                    IsEnabled="{Binding HasSelection}" Content="Удалить" Margin="0,0,6,4" />
+          </WrapPanel>
+
+          <TextBlock Grid.Row="1" Classes="muted" Text="{Binding EditorHint}" Margin="2,4,2,2" />
+
+          <Border Grid.Row="2" Classes="canvas" Margin="0,6,0,0" ClipToBounds="True">
+            <controls:GraphCanvas MinHeight="140"
+                                  HorizontalAlignment="Stretch"
+                                  VerticalAlignment="Stretch"
+                                  Document="{Binding Document}"
+                                  Step="{Binding CurrentStep}"
+                                  Mode="{Binding Mode, Mode=TwoWay}"
+                                  SelectedNodeId="{Binding SelectedNodeId, Mode=TwoWay}"
+                                  SelectedEdgeId="{Binding SelectedEdgeId, Mode=TwoWay}" />
+          </Border>
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Spacing="10">
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="section" Text="ПАРАМЕТРЫ АЛГОРИТМА" />
+
+              <StackPanel IsVisible="{Binding IsTraversal}" Spacing="4">
+                <TextBlock Classes="muted" Text="Метод обхода" />
+                <ComboBox ItemsSource="{Binding TraversalOptions}"
+                          SelectedIndex="{Binding TraversalAlgorithmIndex, Mode=TwoWay}" />
+              </StackPanel>
+
+              <StackPanel IsVisible="{Binding IsMst}" Spacing="4">
+                <TextBlock Classes="muted" Text="Алгоритм построения дерева" />
+                <ComboBox ItemsSource="{Binding MstOptions}"
+                          SelectedIndex="{Binding MstAlgorithmIndex, Mode=TwoWay}" />
+              </StackPanel>
+
+              <TextBlock Classes="muted" Text="{Binding StartLabel}" />
+              <ComboBox ItemsSource="{Binding Document.Nodes}"
+                        SelectedItem="{Binding StartNode, Mode=TwoWay}"
+                        ItemTemplate="{StaticResource NodeItemTemplate}" />
+
+              <StackPanel IsVisible="{Binding ShowTarget}" Spacing="4">
+                <TextBlock Classes="muted" Text="{Binding TargetLabel}" />
+                <ComboBox ItemsSource="{Binding Document.Nodes}"
+                          SelectedItem="{Binding TargetNode, Mode=TwoWay}"
+                          ItemTemplate="{StaticResource NodeItemTemplate}" />
+              </StackPanel>
+
+              <Button Classes="primary"
+                      Command="{Binding RunAlgorithmCommand}"
+                      Content="Выполнить алгоритм"
+                      HorizontalContentAlignment="Center" />
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Classes="ghost small" Command="{Binding ResetAlgorithmCommand}" Content="Сбросить шаги" />
+                <Button Grid.Column="1" Classes="ghost small" Command="{Binding ExportStepsCommand}" Content="Протокол" />
+              </Grid>
+
+              <StackPanel IsVisible="{Binding IsMst}" Spacing="6">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                  <Button Classes="small" Command="{Binding SaveTreeCommand}"
+                          IsEnabled="{Binding HasMstResult}" Content="Сохранить дерево" />
+                  <Button Grid.Column="1" Classes="small" Command="{Binding LoadTreeCommand}" Content="Загрузить дерево" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="section" Text="СВОЙСТВА" />
+
+              <StackPanel IsVisible="{Binding HasSelectedNode}" Spacing="6">
+                <TextBlock Classes="muted" Text="Имя вершины" />
+                <TextBox Text="{Binding SelectedNodeName, Mode=TwoWay}" PlaceholderText="Например, A" />
+                <Button Classes="danger small" Command="{Binding DeleteSelectedCommand}"
+                        Content="Удалить вершину" HorizontalAlignment="Left" />
+              </StackPanel>
+
+              <StackPanel IsVisible="{Binding HasSelectedEdge}" Spacing="6">
+                <TextBlock Classes="muted" Text="{Binding WeightLabel}" />
+                <NumericUpDown Value="{Binding SelectedEdgeWeight, Mode=TwoWay}"
+                               Minimum="0.01"
+                               Maximum="1000000"
+                               Increment="0.5"
+                               FormatString="0.###" />
+                <Button Classes="danger small" Command="{Binding DeleteSelectedCommand}"
+                        Content="Удалить ребро" HorizontalAlignment="Left" />
+              </StackPanel>
+
+              <TextBlock IsVisible="{Binding !HasSelection}"
+                         Classes="muted"
+                         Text="Выберите вершину или ребро на холсте, чтобы изменить имя или вес. Вершины перетаскиваются мышью." />
+
+              <CheckBox IsChecked="{Binding IsDirected, Mode=TwoWay}" Content="Ориентированный граф" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Classes="section" Text="{Binding MatrixTitle}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" MinWidth="132"
+                          ItemsSource="{Binding MatrixKindOptions}"
+                          SelectedIndex="{Binding MatrixKindIndex, Mode=TwoWay}" />
+              </Grid>
+
+              <TextBox Classes="mono"
+                       Text="{Binding MatrixText}"
+                       IsReadOnly="True"
+                       AcceptsReturn="True"
+                       TextWrapping="NoWrap"
+                       Height="150"
+                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Classes="ghost small" Command="{Binding ExportMatrixCommand}" Content="Экспорт CSV" />
+                <Button Grid.Column="1" Classes="ghost small" Command="{Binding ImportMatrixCommand}" Content="Импорт CSV" />
+              </Grid>
+
+              <TextBlock Classes="muted"
+                         Text="Матрица смежности экспортируется с разделителем «;», первая строка и столбец — имена вершин." />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="status" Classes.error="{Binding StatusIsError}">
+            <TextBlock Classes="info" Text="{Binding StatusMessage}" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <Border Grid.Row="2" Classes="panel" Padding="10" Height="176">
+      <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="10">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="ПОШАГОВАЯ ДЕМОНСТРАЦИЯ" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding StepPositionText}" VerticalAlignment="Center" />
+          </Grid>
+
+          <ListBox x:Name="StepsList"
+                   Grid.Row="1"
+                   Classes="steps"
+                   ItemsSource="{Binding Steps}"
+                   SelectedIndex="{Binding CurrentStepIndex, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="algorithms:AlgorithmStep">
+                <StackPanel Spacing="1">
+                  <TextBlock Classes="value" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted"
+                             Text="{Binding Description}"
+                             FontSize="11"
+                             TextWrapping="NoWrap"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+            <Button Classes="ghost small" Command="{Binding PreviousStepCommand}"
+                    IsEnabled="{Binding CanGoPrevious}" Content="◀ Назад" />
+            <Button Grid.Column="1" Classes="ghost small" Command="{Binding NextStepCommand}"
+                    IsEnabled="{Binding CanGoNext}" Content="Далее ▶" />
+            <Button Grid.Column="2" Classes="primary" Command="{Binding PlayPauseCommand}"
+                    Content="{Binding PlayButtonText}" Width="110" />
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+              <TextBlock Classes="muted" Text="Интервал" VerticalAlignment="Center" />
+              <Slider Width="120" Minimum="150" Maximum="2000"
+                      Value="{Binding PlaybackInterval, Mode=TwoWay}" />
+              <TextBlock Classes="muted" Text="мс" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Button Grid.Column="4" Classes="ghost small" Command="{Binding ResetAlgorithmCommand}" Content="Сброс" />
+          </Grid>
+        </Grid>
+
+        <Border Grid.Column="1" Classes="card" Padding="12">
+          <Grid RowDefinitions="Auto,*" RowSpacing="6">
+            <TextBlock Text="{Binding CurrentStepTitle}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+            <ScrollViewer Grid.Row="1">
+              <TextBlock Classes="info" Text="{Binding CurrentStepDescription}" />
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
