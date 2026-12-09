@@ -61,11 +61,11 @@ public static class MaxFlowAlgorithms
 
         steps.Add(AlgorithmStep.Create(
             "Форд-Фалкерсон: подготовка",
-            "Пропускная способность ребра — сколько по нему можно провести. Поток начинаем с нуля, " +
-            "поэтому подписи на рёбрах имеют вид «поток / пропускная способность». " +
-            "Остаточная сеть показывает, сколько ещё можно добавить, а обратные дуги позволяют отменить часть потока. " +
-            $"На каждой итерации поиск в глубину ищет увеличивающий путь из истока «{source.Name}» в сток «{sink.Name}» " +
-            "по дугам с положительным остатком.",
+            "Представьте транспортную сеть как трубы с ограниченной пропускной способностью. Исток - начало сети, " +
+            "сток - её конец. Сейчас поток везде нулевой, поэтому подписи на рёбрах показывают " +
+            "«поток / пропускная способность». На каждом шаге ищем путь из истока в сток, где ещё есть свободное место, " +
+            "и добавляем столько, сколько позволяет самая узкая труба. Если раньше поток пошёл неудачно, его можно отменить. " +
+            "Путь ищется в глубину: идём вперёд, пока есть свободное ребро, а из тупика возвращаемся назад.",
             accentNodes: [sourceId, sinkId],
             nodeLabels: sourceLabel,
             edgeLabels: FlowLabels(graph, flows, capacities),
@@ -79,7 +79,8 @@ public static class MaxFlowAlgorithms
             }
 
             steps.Add(AlgorithmStep.Create(
-                $"Итерация {iteration}: ищем увеличивающий путь",
+                $"Итерация {iteration}: ищем путь для добавления потока",
+                $"Смотрим, можно ли ещё провести что-то из истока «{source.Name}» в сток «{sink.Name}». " +
                 $"Текущий поток: {AlgorithmHelpers.W(totalFlow)}.",
                 accentNodes: [sourceId, sinkId],
                 nodeLabels: sourceLabel,
@@ -89,9 +90,9 @@ public static class MaxFlowAlgorithms
             if (path is null)
             {
                 steps.Add(AlgorithmStep.Create(
-                    "Увеличивающий путь не найден",
-                    $"Сток «{sink.Name}» недостижим из истока «{source.Name}» по дугам с положительным остатком — " +
-                    "добавить поток больше нельзя.",
+                    "Путь для добавления потока не найден",
+                    $"Из истока «{source.Name}» больше нельзя добраться до стока «{sink.Name}» по рёбрам, " +
+                    "где ещё есть свободное место. Значит, добавить поток некуда.",
                     accentNodes: [sourceId],
                     nodeLabels: sourceLabel,
                     edgeLabels: FlowLabels(graph, flows, capacities),
@@ -116,11 +117,15 @@ public static class MaxFlowAlgorithms
             var pathText = string.Join(" → ", pathNodeIds.Select(id => graph.FindNode(id)?.Name ?? "?"));
 
             steps.Add(AlgorithmStep.Create(
-                "Увеличивающий путь найден",
-                $"Путь: {pathText}. Остатки его дуг: " +
+                "Найден путь для добавления потока",
+                $"Путь: {pathText}. Свободное место на его рёбрах: " +
                 string.Join(", ", path.Select(arc =>
                     $"{nodes[arc.FromNode].Name}→{nodes[arc.ToNode].Name}: {AlgorithmHelpers.W(arc.Residual)}")) +
-                $". Узкое место — минимальный остаток {AlgorithmHelpers.W(bottleneck)}: столько можно добавить на весь путь.",
+                $". Самое узкое место - {AlgorithmHelpers.W(bottleneck)}: только столько можно добавить на весь путь, " +
+                "больше не пропустит одна из труб." +
+                (path.Any(arc => !arc.IsForward)
+                    ? " На пути есть встречные участки: поток по ним не добавляется, а уменьшается, чтобы исправить прежнее решение."
+                    : string.Empty),
                 accentNodes: pathNodeIds,
                 accentEdges: pathEdgeIds,
                 nodeLabels: sourceLabel,
@@ -142,7 +147,8 @@ public static class MaxFlowAlgorithms
 
             steps.Add(AlgorithmStep.Create(
                 $"Поток увеличен на {AlgorithmHelpers.W(bottleneck)}",
-                $"Остатки прямых дуг пути уменьшились на {AlgorithmHelpers.W(bottleneck)}, обратных — увеличились. " +
+                $"Поток по пути вырос на {AlgorithmHelpers.W(bottleneck)}. На прямых рёбрах пути свободного места " +
+                "стало меньше, а на встречных появилась возможность отменить часть старого потока. " +
                 $"Суммарный поток: {AlgorithmHelpers.W(totalFlow)}.",
                 accentNodes: pathNodeIds,
                 successNodes: [sourceId, sinkId],
@@ -168,10 +174,10 @@ public static class MaxFlowAlgorithms
 
         steps.Add(AlgorithmStep.Create(
             "Максимальный поток найден",
-            $"Максимальный поток равен {AlgorithmHelpers.W(totalFlow)}. " +
-            "Достижимые из истока вершины остаточной сети образуют одну часть разреза, остальные — другую. " +
-            $"Рёбра в недостижимую часть — минимальный разрез: {cutText}. " +
-            "Его пропускная способность равна потоку (теорема Форда—Фалкерсона).",
+            $"Максимальный поток равен {AlgorithmHelpers.W(totalFlow)}. Посмотрим, куда ещё можно добраться " +
+            "из истока по рёбрам со свободным местом. Эти вершины образуют одну часть сети, остальные - другую. " +
+            $"Рёбра на границе между ними - минимальный разрез, то есть самое узкое место всей сети: {cutText}. " +
+            "Через него проходит весь поток, поэтому его пропускная способность равна максимальному потоку.",
             successNodes: Enumerable.Range(0, nodes.Count)
                 .Where(i => reachable[i])
                 .Select(i => nodes[i].Id),
