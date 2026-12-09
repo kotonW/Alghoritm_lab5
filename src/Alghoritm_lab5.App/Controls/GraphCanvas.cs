@@ -22,6 +22,8 @@ public sealed class GraphCanvas : Control
     private const double MinScreenNodeRadius = 9.5;
     private const double AddEdgeOffset = 11;
     private const double EdgeLabelOffset = 15;
+    private const double MinViewScale = 0.05;
+    private const double MaxViewScale = 4.0;
 
     private double _scale = 1;
     private Vector _offset;
@@ -58,6 +60,11 @@ public sealed class GraphCanvas : Control
     private Point _pointerPosition;
     private Rect _contentBounds = new(0, 0, WorldWidth, WorldHeight);
     private bool _contentBoundsValid;
+    private bool _autoFit = true;
+    private Size _lastViewportSize;
+    private bool _isPanning;
+    private Point _panStartPoint;
+    private Vector _panStartOffset;
 
     static GraphCanvas()
     {
@@ -274,6 +281,19 @@ public sealed class GraphCanvas : Control
             return;
         }
 
+        if (!_autoFit)
+        {
+            if (_lastViewportSize.Width > 0 && _lastViewportSize.Height > 0)
+            {
+                _offset += new Vector(
+                    (Bounds.Width - _lastViewportSize.Width) / 2,
+                    (Bounds.Height - _lastViewportSize.Height) / 2);
+            }
+
+            _lastViewportSize = Bounds.Size;
+            return;
+        }
+
         if (!_contentBoundsValid)
         {
             _contentBounds = ComputeContentBounds();
@@ -286,6 +306,53 @@ public sealed class GraphCanvas : Control
         _offset = new Vector(
             ((Bounds.Width - (content.Width * _scale)) / 2) - (content.X * _scale),
             ((Bounds.Height - (content.Height * _scale)) / 2) - (content.Y * _scale));
+        _lastViewportSize = Bounds.Size;
+    }
+
+    /// <summary>Сбросить ручной масштаб и вернуть граф в видимую область.</summary>
+    public void ResetView()
+    {
+        _autoFit = true;
+        _contentBoundsValid = false;
+        InvalidateVisual();
+    }
+
+    private void ZoomAt(Point position, double factor)
+    {
+        if (Bounds.Width <= 0 || Bounds.Height <= 0 || factor <= 0 || double.IsNaN(factor))
+        {
+            return;
+        }
+
+        if (_autoFit)
+        {
+            UpdateTransform();
+        }
+
+        var world = ToWorld(position);
+        var nextScale = Math.Clamp(_scale * factor, MinViewScale, MaxViewScale);
+        if (Math.Abs(nextScale - _scale) < 1e-9)
+        {
+            return;
+        }
+
+        _scale = nextScale;
+        _offset = new Vector(
+            position.X - (world.X * _scale),
+            position.Y - (world.Y * _scale));
+        _autoFit = false;
+        _lastViewportSize = Bounds.Size;
+        InvalidateVisual();
+    }
+
+    private void BeginPan(Point position, PointerEventArgs e)
+    {
+        Focus();
+        _isPanning = true;
+        _panStartPoint = position;
+        _panStartOffset = _offset;
+        Cursor = new Cursor(StandardCursorType.SizeAll);
+        e.Pointer.Capture(this);
     }
 
     /// <summary>
@@ -615,7 +682,22 @@ public sealed class GraphCanvas : Control
     {
         base.OnPointerPressed(e);
 
-        if (Document is null || e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+        if (Document is null)
+        {
+            return;
+        }
+
+        var pointer = e.GetCurrentPoint(this);
+        var updateKind = pointer.Properties.PointerUpdateKind;
+
+        if (updateKind is PointerUpdateKind.MiddleButtonPressed or PointerUpdateKind.RightButtonPressed)
+        {
+            BeginPan(e.GetPosition(this), e);
+            e.Handled = true;
+            return;
+        }
+
+        if (updateKind != PointerUpdateKind.LeftButtonPressed)
         {
             return;
         }
@@ -695,6 +777,7 @@ public sealed class GraphCanvas : Control
                 {
                     SetCurrentValue(SelectedNodeIdProperty, null);
                     SetCurrentValue(SelectedEdgeIdProperty, null);
+                    BeginPan(e.GetPosition(this), e);
                 }
 
                 e.Handled = true;
@@ -705,6 +788,16 @@ public sealed class GraphCanvas : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+
+        if (_isPanning)
+        {
+            var current = e.GetPosition(this);
+            _offset = _panStartOffset + (current - _panStartPoint);
+            _autoFit = false;
+            _lastViewportSize = Bounds.Size;
+            InvalidateVisual();
+            return;
+        }
 
         var position = ToWorld(e.GetPosition(this));
         _pointerPosition = position;
@@ -727,11 +820,46 @@ public sealed class GraphCanvas : Control
     {
         base.OnPointerReleased(e);
 
+        if (_isPanning)
+        {
+            _isPanning = false;
+            e.Pointer.Capture(null);
+            Cursor = new Cursor(StandardCursorType.Arrow);
+            InvalidateVisual();
+            return;
+        }
+
         if (_dragNode is not null)
         {
             _dragNode = null;
             e.Pointer.Capture(null);
             _contentBoundsValid = false;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+
+        if (Document is null || Math.Abs(e.Delta.Y) < 0.001)
+        {
+            return;
+        }
+
+        var factor = Math.Pow(1.15, Math.Sign(e.Delta.Y));
+        ZoomAt(e.GetPosition(this), factor);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+
+        if (_isPanning)
+        {
+            _isPanning = false;
+            Cursor = new Cursor(StandardCursorType.Arrow);
             InvalidateVisual();
         }
     }
@@ -743,6 +871,11 @@ public sealed class GraphCanvas : Control
         if (e.Key == Key.Delete)
         {
             DeleteSelection();
+            e.Handled = true;
+        }
+        else if (e.Key is Key.D0 or Key.NumPad0)
+        {
+            ResetView();
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)
@@ -844,6 +977,8 @@ public sealed class GraphCanvas : Control
 
         _attachedDocument = document;
         _contentBoundsValid = false;
+        _autoFit = true;
+        _isPanning = false;
 
         if (_attachedDocument is not null)
         {
