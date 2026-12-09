@@ -36,7 +36,7 @@ public sealed class AlgorithmTests
     }
 
     [Fact]
-    public void EdmondsKarp_FindsMaximumFlowAndRespectsCapacities()
+    public void FordFulkerson_FindsMaximumFlowAndRespectsCapacities()
     {
         var graph = SampleGraphs.TransportNetwork();
         var source = graph.FindNodeByName("S")!;

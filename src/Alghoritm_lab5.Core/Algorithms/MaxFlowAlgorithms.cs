@@ -2,7 +2,7 @@ using Alghoritm_lab5.Core.Models;
 
 namespace Alghoritm_lab5.Core.Algorithms;
 
-/// <summary>Поиск максимального потока методом Эдмондса—Карпа (BFS в остаточной сети).</summary>
+/// <summary>Поиск максимального потока методом Форда-Фалкерсона (поиск увеличивающего пути в остаточной сети в глубину).</summary>
 public static class MaxFlowAlgorithms
 {
     private const double Epsilon = 1e-9;
@@ -60,11 +60,11 @@ public static class MaxFlowAlgorithms
         var iteration = 1;
 
         steps.Add(AlgorithmStep.Create(
-            "Эдмондс—Карп: подготовка",
+            "Форд-Фалкерсон: подготовка",
             "Пропускная способность ребра — сколько по нему можно провести. Поток начинаем с нуля, " +
             "поэтому подписи на рёбрах имеют вид «поток / пропускная способность». " +
             "Остаточная сеть показывает, сколько ещё можно добавить, а обратные дуги позволяют отменить часть потока. " +
-            $"На каждой итерации BFS ищет увеличивающий путь из истока «{source.Name}» в сток «{sink.Name}» " +
+            $"На каждой итерации поиск в глубину ищет увеличивающий путь из истока «{source.Name}» в сток «{sink.Name}» " +
             "по дугам с положительным остатком.",
             accentNodes: [sourceId, sinkId],
             nodeLabels: sourceLabel,
@@ -251,13 +251,19 @@ public static class MaxFlowAlgorithms
             var parentNode = Enumerable.Repeat(-1, _adjacency.Length).ToArray();
             var parentArc = new Arc?[_adjacency.Length];
             var visited = new bool[_adjacency.Length];
-            var queue = new Queue<int>();
-            queue.Enqueue(source);
+            var stack = new Stack<int>();
             visited[source] = true;
+            stack.Push(source);
 
-            while (queue.Count > 0 && !visited[sink])
+            while (stack.Count > 0)
             {
-                var current = queue.Dequeue();
+                var current = stack.Peek();
+                if (current == sink)
+                {
+                    break;
+                }
+
+                var advanced = false;
                 foreach (var arc in _adjacency[current])
                 {
                     if (arc.Residual <= Epsilon || visited[arc.ToNode])
@@ -268,7 +274,14 @@ public static class MaxFlowAlgorithms
                     visited[arc.ToNode] = true;
                     parentNode[arc.ToNode] = current;
                     parentArc[arc.ToNode] = arc;
-                    queue.Enqueue(arc.ToNode);
+                    stack.Push(arc.ToNode);
+                    advanced = true;
+                    break;
+                }
+
+                if (!advanced)
+                {
+                    stack.Pop();
                 }
             }
 
